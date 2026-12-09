@@ -2,6 +2,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include "pokemon.h"
+#include <time.h>
+
+// Yazı olarak gelen tipi  types dizisinde bulup adresini verir 
+static const Type *findType(const Type types[], const char *name) {
+    for (int i = 0; i < TYPE_COUNT; i++) {
+        if (strcmp(types[i].name, name) == 0) {
+            return &types[i];   // bulundu
+        }
+    }
+    return NULL;                // bulunamadı
+}
 
 /* bu fonksiyon da types.txt dosyasındaki 18 tipin birbirine karşı etkilerini
  types dizisine yüklemek
@@ -32,15 +43,7 @@ void initializeTypes(Type types[]) {
 
     fclose(f);
 }
-// deneme 
-int main(void) {
-    Type Types[TYPE_COUNT];
-    initializeTypes(Types);
 
-    printf("%s -> %s: %.1f\n", Types[1].name,
-           Types[1].effects[2].defName, Types[1].effects[2].multiplier);
-    return 0;
-}
 
 /* 
 initializeMoves moves dosyasındaki tüm hamleleri hazfızaya yüklemek için 
@@ -48,7 +51,7 @@ hamle sayısını sabit yazmıcam dosyadaki satırları
  sayıp o kadar mallocla istiyeceğim
 
 */
-// moves.txt'deki bütün hamleleri malloc ile ayrılan diziye yükler 
+// moves.txtdeki bütün hamleleri malloc ile ayrılan diziye yükler 
 void initializeMoves(Move **moves, int *moveCount, Type types[]) {
     FILE *f = fopen("moves.txt", "r");
     if (f == NULL) {
@@ -103,7 +106,100 @@ void initializeMoves(Move **moves, int *moveCount, Type types[]) {
 
     fclose(f);
 }
-   
+  // pokemon.txtdeki tüm pokemonları yükler, her birine rastgele 4 farklı hamle verir
+void initializePokemons(Pokemon **pokemons, int *pokemonCount,
+                        Move moves[], int moveCount, Type types[]) {
+    FILE *f = fopen("pokemon.txt", "r");
+    if (f == NULL) {
+        printf("pokemon.txt acilamadi\n");
+        exit(1);
+    }
 
+    // satırları say
+    char line[200];
+    int count = 0;
+    while (fgets(line, sizeof(line), f) != NULL) {
+        count++;
+    }
+    *pokemonCount = count;
 
+    // o kadar yer ayır
+    *pokemons = malloc(count * sizeof(Pokemon));
+    if (*pokemons == NULL) {
+        printf("Bellek ayrilamadi\n");
+        fclose(f);
+        exit(1);
+    }
 
+    // ikinci tipi olmayanlar için None tipi etkisi hep 1
+    Type none;
+    strcpy(none.name, "None");
+    for (int j = 0; j < EFFECT_COUNT; j++) {
+        strcpy(none.effects[j].atkName, "None");
+        strcpy(none.effects[j].defName, types[0].effects[j].defName);
+        none.effects[j].multiplier = 1;
+    }
+
+    rewind(f);
+
+    for (int i = 0; i < count; i++) {
+        char type1[NAME_LEN];
+        char type2[NAME_LEN];
+
+        fscanf(f, "%s %s %s %d %d %d %d %d %d",
+               (*pokemons)[i].name, type1, type2,
+               &(*pokemons)[i].maxHP, &(*pokemons)[i].attack,
+               &(*pokemons)[i].defense, &(*pokemons)[i].spAtk,
+               &(*pokemons)[i].spDef, &(*pokemons)[i].speed);
+
+        // can başta dolu
+        (*pokemons)[i].currentHP = (*pokemons)[i].maxHP;
+
+        // tipler
+        (*pokemons)[i].types[0] = *findType(types, type1);
+        if (strcmp(type2, "-") == 0) {
+            (*pokemons)[i].types[1] = none;
+        } else {
+            (*pokemons)[i].types[1] = *findType(types, type2);
+        }
+
+        // 4 farklı rastgele hamle
+        int secilen[MOVE_PER_POKEMON];
+        int sayac = 0;
+        while (sayac < MOVE_PER_POKEMON) {
+            int r = rand() % moveCount;
+            int ayniVar = 0;
+            for (int k = 0; k < sayac; k++) {
+                if (secilen[k] == r) {
+                    ayniVar = 1;
+                }
+            }
+            if (ayniVar == 0) {
+                secilen[sayac] = r;
+                (*pokemons)[i].moves[sayac] = moves[r];
+                sayac++;
+            }
+        }
+    }
+
+    fclose(f);
+} 
+// deneme sonra silinecek
+int main(void) {
+    Type Types[TYPE_COUNT];
+    Move *Moves = NULL;
+    int moveCount = 0;
+    Pokemon *Pokemons = NULL;
+    int pokemonCount = 0;
+
+    srand((unsigned int)time(NULL));
+    initializeTypes(Types);
+    initializeMoves(&Moves, &moveCount, Types);
+    initializePokemons(&Pokemons, &pokemonCount, Moves, moveCount, Types);
+
+    printf("Hamle: %d Pokemon: %d\n", moveCount, pokemonCount);
+
+    free(Moves);
+    free(Pokemons);
+    return 0;
+}
