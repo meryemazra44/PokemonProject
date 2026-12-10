@@ -203,3 +203,49 @@ int main(void) {
     free(Pokemons);
     return 0;
 }
+
+
+// bir oyuncuyu kurar: adı, rastgele 6 farklı pokemon, yeri
+    void setupPlayer(Player *player, const char *name, Pokemon pokemons[],
+    int pokemonCount, int x, int y) {
+        // oyuncunun adını kopyala
+    strcpy(player->name, name);
+// 6 farklı rastgele pokemon seç
+    int secilen[POKEMON_PER_PLAYER];
+    int sayac = 0;
+    // 6 tane seçilene kadar devam et
+while (sayac < POKEMON_PER_PLAYER) {
+    int r = rand() % pokemonCount;
+    int ayniVar = 0;
+      // aynısı var mı diye bak
+    for (int k = 0; k < sayac; k++) {
+    if (secilen[k] == r) {
+    ayniVar = 1;
+}
+    }
+    if (ayniVar == 0) {
+    secilen[sayac] = r;
+    player->Pokemons[sayac] = pokemons[r];
+    sayac++;
+}
+
+}
+    player->currentIndex = 0; //başta  ilk pokemon sahada 
+    player->position.x = x; //sutun
+    player->position.y = y; //satır
+
+    }
+    // önce dosyaları yükle sonra iki oyuncuyu ile kur
+void initialize(Type types[], Move **moves, int *moveCount,
+                Pokemon **pokemons, int *pokemonCount,
+                Player *p1, Player *p2){
+                    //rastgele sayılar her geliştirmede farklı olsun
+    srand((unsigned int)time(NULL));   
+
+    initializeTypes(types);
+    initializeMoves(moves, moveCount, types);
+    initializePokemons(pokemons, pokemonCount, *moves, *moveCount, types);
+// ad 6 pokemon ve başlangıç yerleri
+    setupPlayer(p1, "meryem", *pokemons, *pokemonCount, 0, 4);
+    setupPlayer(p2, "azra", *pokemons, *pokemonCount, 9, 4);
+}
