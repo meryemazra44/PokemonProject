@@ -85,7 +85,7 @@ void initializeMoves(Move **moves, int *moveCount, Type types[]) {
         fscanf(f, "%s %s %s %f", (*moves)[i].name, typeName, catName,
                &(*moves)[i].power);
 
-        // tip yazısını gerçek Type bilgisine çevir 
+        // tip yazısını gerçek type bilgisine çevir 
         const Type *t = findType(types, typeName);
         if (t == NULL) {
             printf("Bilinmeyen tip: %s\n", typeName);
@@ -106,7 +106,7 @@ void initializeMoves(Move **moves, int *moveCount, Type types[]) {
 
     fclose(f);
 }
-  // pokemon.txtdeki tüm pokemonları yükler, her birine rastgele 4 farklı hamle verir
+  // pokemon.txtdeki tüm pokemonları yükler her birine rastgele 4 farklı hamle verir
 void initializePokemons(Pokemon **pokemons, int *pokemonCount,
                         Move moves[], int moveCount, Type types[]) {
     FILE *f = fopen("pokemon.txt", "r");
@@ -184,28 +184,8 @@ void initializePokemons(Pokemon **pokemons, int *pokemonCount,
 
     fclose(f);
 } 
-// deneme sonra silinecek
-int main(void) {
-    Type Types[TYPE_COUNT];
-    Move *Moves = NULL;
-    int moveCount = 0;
-    Pokemon *Pokemons = NULL;
-    int pokemonCount = 0;
 
-    srand((unsigned int)time(NULL));
-    initializeTypes(Types);
-    initializeMoves(&Moves, &moveCount, Types);
-    initializePokemons(&Pokemons, &pokemonCount, Moves, moveCount, Types);
-
-    printf("Hamle: %d Pokemon: %d\n", moveCount, pokemonCount);
-
-    free(Moves);
-    free(Pokemons);
-    return 0;
-}
-
-
-// bir oyuncuyu kurar: adı, rastgele 6 farklı pokemon, yeri
+// bir oyuncuyu kurar adı rastgele 6 farklı pokemon yeri
     void setupPlayer(Player *player, const char *name, Pokemon pokemons[],
     int pokemonCount, int x, int y) {
         // oyuncunun adını kopyala
@@ -248,4 +228,75 @@ void initialize(Type types[], Move **moves, int *moveCount,
 // ad 6 pokemon ve başlangıç yerleri
     setupPlayer(p1, "meryem", *pokemons, *pokemonCount, 0, 4);
     setupPlayer(p2, "azra", *pokemons, *pokemonCount, 9, 4);
+}
+
+
+// iki yerin arasındaki mesafeyi verir çapraz yok sadece yatay dikey adım
+// mesafe = |x1 - x2| + |y1 - y2|
+int calculateDistance(Position a, Position b) {
+    int dx = a.x - b.x;   // yatay fark
+    int dy = a.y - b.y;   // dikey fark
+
+    // fark eksi çıktıysa artıya çevir mutlak değer
+    if (dx < 0) {
+        dx = -dx;
+    }
+    if (dy < 0) {
+        dy = -dy;
+    }
+
+    return dx + dy;
+}
+
+// tahtayı ve iki oyuncunun durumunu ekrana yazar
+void printBoard(Player *p1, Player *p2) {
+    // üst satır sütun numaraları
+    printf("       0 1 2 3 4 5 6 7 8 9\n");
+
+    // y = satır x = sütun
+    for (int y = 0; y < BOARD_SIZE; y++) {
+        printf(" %d     ", y);   // satır numarası
+
+        for (int x = 0; x < BOARD_SIZE; x++) {
+            if (p1->position.x == x && p1->position.y == y) {
+                printf("1 ");           // oyuncu 1 burada
+            } else if (p2->position.x == x && p2->position.y == y) {
+                printf("2 ");           // oyuncu 2 burada
+            } else {
+                printf(". ");           // boş hücre
+            }
+        }
+        printf("\n");   // satır bitti alt satıra geç
+    }
+
+    // şu an sahada olan pokemonlar
+    Pokemon *c1 = &p1->Pokemons[p1->currentIndex];
+    Pokemon *c2 = &p2->Pokemons[p2->currentIndex];
+
+    printf("\n");
+    printf("1: %-16s HP %d/%d    (%d,%d)\n", c1->name, c1->currentHP,
+           c1->maxHP, p1->position.x, p1->position.y);
+    printf("2: %-16s HP %d/%d    (%d,%d)\n", c2->name, c2->currentHP,
+           c2->maxHP, p2->position.x, p2->position.y);
+    printf("Distance: %d\n", calculateDistance(p1->position, p2->position));
+}
+
+
+// deneme sil unutma
+int main(void) {
+    Type Types[TYPE_COUNT];
+    Move *Moves = NULL;
+    int moveCount = 0;
+    Pokemon *Pokemons = NULL;
+    int pokemonCount = 0;
+    Player Player1, Player2;
+
+    initialize(Types, &Moves, &moveCount, &Pokemons, &pokemonCount,
+               &Player1, &Player2);
+
+    printBoard(&Player1, &Player2);
+
+    free(Moves);
+    free(Pokemons);
+    return 0;
 }
