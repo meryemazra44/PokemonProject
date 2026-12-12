@@ -256,8 +256,8 @@ void setupPlayer(Player *player, const char *name, Pokemon pokemons[],
         }
     }
 
-    // İlk Pokémon başlangıçta sahada olacak.
-    player->currentIndex = 0;
+ 
+    player->currentIndex = 1;
 
     player->position.x = x;
     player->position.y = y;

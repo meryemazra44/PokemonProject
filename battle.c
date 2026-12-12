@@ -1,5 +1,5 @@
-#include <stdio.h> // printf scanf için
-#include <stdlib.h> // exit için
+#include <stdio.h>
+#include <stdlib.h> 
 #include <string.h> // strcmp strcat strlen için
 
 #include "functions.h" // prototipler ve structlar burda
@@ -59,7 +59,7 @@ int applyDamage(Pokemon *attacker, Pokemon *defender, Move *move) {
 int nextAlivePokemon(Player *player) { // bayılınca sıradaki canlıyı sahaya çıkar yoksa 0
     for (int i = 0; i < POKEMON_PER_PLAYER; i++) { // 6sına da bak
         if (player->Pokemons[i].currentHP > 0) { // ilk canlıyı bulunca
-            player->currentIndex = i; // sahaya bu geçti
+            player->currentIndex = i +1; // sahaya bu geçti
             return 1;
         }
     }
@@ -98,14 +98,15 @@ static int readNumber(int min, int max) { // doğru sayı girene kadar sor
     }
 }
 
+
 // oyuncuya bu tur ne yapcağını soruyo, cevabı secime yazıyo
 static void askChoice(Player *me, Player *enemy, Choice *choice) {
-    Pokemon *current = &me->Pokemons[me->currentIndex]; // sahadaki pokemon
+    Pokemon *current = &me->Pokemons[me->currentIndex - 1]; // sahadaki pokemon
 
     // değiştirilebilecek kaç pokemon var say
     int count = 0;
     for (int i = 0; i < POKEMON_PER_PLAYER; i++) {
-        if (i != me->currentIndex && me->Pokemons[i].currentHP > 0) { // sahada değil ve canlı
+        if (i != me->currentIndex - 1 && me->Pokemons[i].currentHP > 0) { // sahada değil ve canlı
             count++;
         }
     }
@@ -127,19 +128,24 @@ static void askChoice(Player *me, Player *enemy, Choice *choice) {
         choice->index = readNumber(1, MOVE_PER_POKEMON) - 1; // dizi 0dan başlıyo
     }
     else if (choice->action == 2) { // değiştirme, takımı göster
-        for (int i = 0; i < POKEMON_PER_PLAYER; i++) {
-            printf("  %d) %s HP %d/%d\n", i + 1, me->Pokemons[i].name,
-                   me->Pokemons[i].currentHP, me->Pokemons[i].maxHP);
+        // bayılmış pokemonlar listede gözükmesin
+               for (int i = 0; i < POKEMON_PER_PLAYER; i++) {
+            if (me->Pokemons[i].currentHP > 0) { // sadece canlıları göster
+                printf("  %d) %s HP %d/%d\n", i + 1, me->Pokemons[i].name,
+                       me->Pokemons[i].currentHP, me->Pokemons[i].maxHP);
+            
+        }
         }
         printf("Choose a pokemon: ");
         int k = readNumber(1, POKEMON_PER_PLAYER) - 1; // yine 1 çıkardım
-        while (k == me->currentIndex || me->Pokemons[k].currentHP <= 0) { // sahadaki ve bayılmış olmaz
+        while (k == me->currentIndex - 1|| me->Pokemons[k].currentHP <= 0) { // sahadaki ve bayılmış olmaz
             printf("You can't choose this pokemon, choose another: ");
             k = readNumber(1, POKEMON_PER_PLAYER) - 1;
         }
         choice->index = k; // seçtiğini kaydet
-    }
-    else { // yürü
+      
+}
+     else{ // yürü
         while (1) {
             printf("Target cell x y (0-9): ");
             choice->target.x = readNumber(0, BOARD_SIZE - 1); // sütun
@@ -185,10 +191,10 @@ static void doWalk(Player *me, Player *enemy, Choice *choice, char summary[]) {
 static void doAttack(Player *me, Player *enemy, Choice *choice, int startIndex, char summary[]) {
     char text[150];
     Pokemon *mine = &me->Pokemons[startIndex]; // saldıran
-    Pokemon *target = &enemy->Pokemons[enemy->currentIndex]; // yiyen
+    Pokemon *target = &enemy->Pokemons[enemy->currentIndex - 1]; // yiyen
     Move *move = &mine->moves[choice->index]; // seçilen hamle
 
-    if (me->currentIndex != startIndex || mine->currentHP <= 0) { // bu tur bayıldıysa
+    if (me->currentIndex - 1 != startIndex || mine->currentHP <= 0) { // bu tur bayıldıysa
         sprintf(text, "%s fainted and could not attack", mine->name);
         addSummary(summary, text);
         return;
@@ -229,18 +235,18 @@ void playRound(Player *p1, Player *p2, RoundLog *log, int roundNumber) { // sır
 
     // değiştirmeler en önce
     if (c1.action == 2) {
-        p1->currentIndex = c1.index;
+        p1->currentIndex  = c1.index + 1;
         sprintf(text, "%s switched to %s", p1->name, p1->Pokemons[c1.index].name);
         addSummary(log->summary, text);
     }
     if (c2.action == 2) {
-        p2->currentIndex = c2.index;
+        p2->currentIndex  = c2.index + 1;
         sprintf(text, "%s switched to %s", p2->name, p2->Pokemons[c2.index].name);
         addSummary(log->summary, text);
     }
 
-    int start1 = p1->currentIndex; // saldırıdan önce kim sahadaydı
-    int start2 = p2->currentIndex;
+    int start1 = p1->currentIndex - 1; // saldırıdan önce kim sahadaydı
+    int start2 = p2->currentIndex - 1;
 
     // hızlı olan önce, eşitse p1
     Player *first = p1; // önce p1 varsaydım

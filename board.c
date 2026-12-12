@@ -44,8 +44,8 @@ void printBoard(Player *p1, Player *p2) {
     }
 
     // Şu an sahada olan Pokémonları alıyoruz.
-    Pokemon *c1 = &p1->Pokemons[p1->currentIndex];
-    Pokemon *c2 = &p2->Pokemons[p2->currentIndex];
+    Pokemon *c1 = &p1->Pokemons[p1->currentIndex - 1];
+    Pokemon *c2 = &p2->Pokemons[p2->currentIndex - 1];
 
     printf("\n");
     printf("1: %-16s HP %d/%d    (%d,%d)\n",
