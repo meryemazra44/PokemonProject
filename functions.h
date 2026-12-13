@@ -31,6 +31,13 @@ int calculateDistance(Position a, Position b);
 // Oyun tahtasını ekrana yazdırıyoruz.
 void printBoard(Player *p1, Player *p2);
 
+int applyDamage(Pokemon *attacker, Pokemon *defender, Move *move);
+int nextAlivePokemon(Player *player);
+int hasAlivePokemon(Player *player);
+void playRound(Player *p1, Player *p2, RoundLog *log, int roundNumber);
+void game(Player *p1, Player *p2);
+void freeMemory(Move *moves, Pokemon *pokemons);
+
 #endif
 
 

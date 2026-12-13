@@ -280,3 +280,8 @@ void initialize(Type types[], Move **moves, int *moveCount,
     setupPlayer(p1, "meryem", *pokemons, *pokemonCount, 0, 4);
     setupPlayer(p2, "azra", *pokemons, *pokemonCount, 9, 4);
 }
+// malloc ile alınan iki diziyi geri veriyoruz.
+void freeMemory(Move *moves, Pokemon *pokemons) {
+    free(moves);
+    free(pokemons);
+}

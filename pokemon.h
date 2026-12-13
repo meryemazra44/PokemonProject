@@ -3,28 +3,29 @@
 
 
 
-#define NAME_LEN 35 // en uzun ismin harfinden çok olsun diye 35 yaptım 
-#define TYPE_COUNT 18 
-#define EFFECT_COUNT 19 // type sayısına none ekledim
-#define MOVE_PER_POKEMON 4 // hamle sayısı
-#define POKEMON_PER_PLAYER 6 // her oyuncunun 6 pokemonu var
+#define NAME_LEN 35 
+#define TYPE_COUNT 18
+#define EFFECT_COUNT 19 
+#define MOVE_PER_POKEMON 4 
+#define POKEMON_PER_PLAYER 6 
 #define BOARD_SIZE 10
-#define SUMMARY_LEN 200 // max karakter sayısı
+#define SUMMARY_LEN 200 
 
-typedef enum { // saldırı tiplerini typedefle yazdım strucla uğraşmamak için ayrıca enumla sayı döndürmek daha rahat olur
+
+typedef enum {
     PHYSICAL,
     SPECIAL,
 } Category;
 
-typedef struct { // bir tipin savunana karşı çarpanı
+typedef struct { 
     char atkName[NAME_LEN];
     char defName[NAME_LEN];
-    float multiplier; // hasar çarpanını burdan 
+    float multiplier; 
 } TypeEffect;
 
 
-typedef struct { // tipin tüm savunma tiplerine karşı çarpanları
-    char name[NAME_LEN]; // adını gir
+typedef struct { 
+    char name[NAME_LEN]; 
     TypeEffect effects[EFFECT_COUNT]; 
 } Type;
 
@@ -36,13 +37,13 @@ typedef struct {
     int range;
 } Move;
 
-typedef struct { // tahtadaki bir hücrenin yeri 
-    int x; // sütun 
-    int y; // satır
+typedef struct { 
+    int x; 
+    int y; 
 } Position;
 
 
-typedef struct { // iki tip can güçler ve 4 hamle
+typedef struct { 
     char name[NAME_LEN];
     Type types[2];
     int maxHP;
@@ -63,7 +64,7 @@ typedef struct {
 } Player;
 
 
-typedef struct { // Bir turun kısa kaydı savaş geçmişi için
+typedef struct { 
     int roundNumber;
     char summary[SUMMARY_LEN];
 } RoundLog;

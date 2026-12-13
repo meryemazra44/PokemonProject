@@ -1,13 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h> 
-#include <string.h> // strcmp strcat strlen için
+#include <string.h> 
 
-#include "functions.h" // prototipler ve structlar burda
+#include "functions.h" 
 
-typedef struct { // oyuncu bu tur ne yapıcak onu tutuyo
-    int action; // 1 saldır 2 değiştir 3 yürü
-    int index; // saldırıda hamle no, değiştirmede pokemon no
-    Position target; // yürürse gidiceği yer
+typedef struct { 
+    int action; 
+    int index; 
+    Position target; 
 } Choice;
 
 
@@ -37,7 +37,7 @@ int applyDamage(Pokemon *attacker, Pokemon *defender, Move *move) {
         }
     }
 
-    // kendi tipinden hamleyse 1.5 stab
+   
     if (strcmp(move->type.name, attacker->types[0].name) == 0 ||
         strcmp(move->type.name, attacker->types[1].name) == 0) {
         effect = effect * 1.5f;
@@ -45,10 +45,10 @@ int applyDamage(Pokemon *attacker, Pokemon *defender, Move *move) {
 
     int damage = (int)(move->power * (atk / def) * effect); // formül, küsuratı attım
 
-    if (damage < 0) { // eksi olmasın
+    if (damage < 0) { 
         damage = 0;
     }
-    if (damage > defender->currentHP) { // canından fazla gitmesin
+    if (damage > defender->currentHP) { 
         damage = defender->currentHP;
     }
 
@@ -57,9 +57,9 @@ int applyDamage(Pokemon *attacker, Pokemon *defender, Move *move) {
 }
 
 int nextAlivePokemon(Player *player) { // bayılınca sıradaki canlıyı sahaya çıkar yoksa 0
-    for (int i = 0; i < POKEMON_PER_PLAYER; i++) { // 6sına da bak
-        if (player->Pokemons[i].currentHP > 0) { // ilk canlıyı bulunca
-            player->currentIndex = i +1; // sahaya bu geçti
+    for (int i = 0; i < POKEMON_PER_PLAYER; i++) { // ilk canlıyı bulunca
+        if (player->Pokemons[i].currentHP > 0) {
+        player->currentIndex = i +1; // sahaya bu geçti
             return 1;
         }
     }
@@ -142,10 +142,10 @@ static void askChoice(Player *me, Player *enemy, Choice *choice) {
             printf("You can't choose this pokemon, choose another: ");
             k = readNumber(1, POKEMON_PER_PLAYER) - 1;
         }
-        choice->index = k; // seçtiğini kaydet
+        choice->index = k; 
       
 }
-     else{ // yürü
+     else{ 
         while (1) {
             printf("Target cell x y (0-9): ");
             choice->target.x = readNumber(0, BOARD_SIZE - 1); // sütun
@@ -174,7 +174,7 @@ static void addSummary(char summary[], char text[]) { // ekrana yaz özete de ek
     }
 }
 
-// yürüme işi, hücre boşsa oraya taşıyo
+
 static void doWalk(Player *me, Player *enemy, Choice *choice, char summary[]) {
     char text[100]; // ne olduğunu burda tutuyorum
 
@@ -187,7 +187,7 @@ static void doWalk(Player *me, Player *enemy, Choice *choice, char summary[]) {
     addSummary(summary, text);
 }
 
-// saldırı işi, basta sahada olan bayıldıysa saldıramaz
+
 static void doAttack(Player *me, Player *enemy, Choice *choice, int startIndex, char summary[]) {
     char text[150];
     Pokemon *mine = &me->Pokemons[startIndex]; // saldıran

@@ -1,4 +1,3 @@
-
 #include <stdlib.h>
 #include "functions.h"
 
@@ -20,12 +19,11 @@ int main(void) {
                &Pokemons, &pokemonCount,
                &Player1, &Player2);
 
-    // Şimdilik tahtanın doğru çalıştığına bakalım.
-    printBoard(&Player1, &Player2);
+    // Oyunu başlatıyoruz, biri kazanana kadar devam edecek.
+    game(&Player1, &Player2);
 
     // Ayırdığımız belleği temizleyelim.
-    free(Moves);
-    free(Pokemons);
+    freeMemory(Moves, Pokemons);
 
     return 0;
-}
+    }
